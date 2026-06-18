@@ -1,0 +1,435 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{angles, quotes}
+
+\setlength{\parskip}{8pt} 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NewDocumentCommand{\gvec}{me{_^}}{\makegvec{#1}{#2}{#3}}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\makegvec}{mmm}
+ {
+  \vec{#1}
+  \IfValueT{#2}{\sb{#2}}
+  \IfValueT{#3}{\sp{\mspace{0\prop_item:Nn \g_gvec_kern_prop {#1} mu}#3}}
+ }
+\prop_new:N \g_gvec_kern_prop
+\prop_gset_from_keyval:Nn \g_gvec_kern_prop
+ {
+  \imath=5,
+  f=3,
+  n=1,
+  o=3,
+ }
+\ExplSyntaxOff
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{T_{\theta}}
+\newcommand{\ex}{\gvec{e}_{1}}
+\newcommand{\ey}{\gvec{e}_{2}}
+\newcommand{\rowvec}[2]{\begin{pmatrix} #1 \\ #2 \end{pmatrix}}
+
+\title{Intuitive Derivation of the Rotation Matrix}
+\author{Jader Brasil}
+\date{June 2026}
+
+\begin{document}
+
+\maketitle
+
+This is not intended to be a rigorous proof. Instead, it is an intuitive way
+to understand where the rotation matrix comes from.
+
+Suppose we want to find a linear transformation
+\[
+\T:\R^2 \to \R^2,
+\]
+that rotates every vector counterclockwise by an angle $\theta$.
+
+The key observation is that we do not need to study what happens to every
+vector in the plane. Since rotations are linear transformations, it is enough
+to determine what happens to the two vectors of the standard basis,
+\[
+\ex = \rowvec{1}{0}, \quad \ey = \rowvec{0}{1}.
+\]
+
+Indeed, every vector $\gvec{v} = (x,y)$ can be written as
+\[
+\gvec{v} = x\,\ex + y\,\ey.
+\]
+
+By linearity,
+
+\[
+\T(\gvec{v})
+=
+\T(x\,\ex+y\,\ey)
+=
+x\,\T(\ex)
++
+y\,\T(\ey).
+\]
+
+Therefore, once we know the images of $\ex$ and $\ey$, we know
+the action of the rotation on every vector.
+
+Intuitively, we can think of this as rotating the coordinate axes themselves.
+Instead of measuring a distance $x$ along $\ex$, we measure it along
+the rotated vector $\T(\ex)$, and similarly for
+$\T(\ey)$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=1.5]
+        \begin{scope}
+            % Parameters
+            \def\angle{30}
+            \def\lAxis{1.3}
+            \def\pointSize{0.8pt}
+            
+            % Angle theta and radius
+            \coordinate (O) at (0,0);
+            \coordinate (A) at (1,0);
+            \coordinate (B) at (0,1);
+            \coordinate (P) at (\angle:\lAxis);
+            \coordinate (Q) at (\angle+90:\lAxis);
+            
+            
+            % Axes
+            \draw[dashed, ->] (O) -- (\lAxis,0) node[right] {$\ex$};
+            \draw[dashed, ->] (O) -- (0,\lAxis) node[above] {$\ey$};
+            
+            \draw[->] (O) -- (P) node[right] {$\T\ex$};
+            \draw[->] (O) -- (Q) node[above] {$\T\ey$};
+        
+            % Angle theta
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=A--O--P};
+            
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=B--O--Q};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Rotation of axes.}
+    \label{fig:rot-axes}
+\end{figure}
+
+\newpage
+Recall a basic fact about the unit circle: the point located at an angle
+$\theta$ from the positive $x$-axis has coordinates
+
+\[
+(\cos\theta,\sin\theta).
+\]
+
+Since $\ex=(1,0)$ lies on the positive $x$-axis, rotating it by
+$\theta$ places it exactly at that point of the unit circle.
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=2]
+        \begin{scope}
+            % Parameters
+            \def\angle{30}
+            \def\lAxis{1.2}
+            \def\pointSize{0.8pt}
+        
+            % Axes
+            \draw[<->] (-\lAxis,0) -- (\lAxis,0) node[right] {$x$};
+            \draw[<->] (0,-\lAxis) -- (0,\lAxis) node[above] {$y$};
+            
+            % Unit Circle
+            \draw (0,0) circle (1);
+            
+            % Angle theta and radius
+            \coordinate (O) at (0,0);
+            \coordinate (A) at (1,0);
+            \coordinate (P) at (\angle:1);
+            \coordinate (Px) at ({cos(\angle)},0);
+            \coordinate (Py) at (0,{sin(\angle)}); 
+        
+            % Vector (1,0)
+            \draw[->, thick, black]
+                (O) -- (A)
+                node[midway, below] {$\ex$};
+            
+            % Vector (cos θ, sin θ)
+            \draw[->, thick, black]
+                (O) -- (P)
+                node[midway, above, sloped] {$\T(\ex)$};
+            
+            % Angle theta
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=A--O--P};
+            
+            % Coordinates of P
+            % \node[above right] at (P) {$(\cos\theta, \sin\theta)$};
+        \end{scope}
+        
+        \begin{scope}[xshift=3cm]
+            % Parameters
+            \def\angle{30}
+            \def\lAxis{1.2}
+            \def\pointSize{0.8pt}
+        
+            % Axes
+            \draw[<->] (-\lAxis,0) -- (\lAxis,0) node[right] {$x$};
+            \draw[<->] (0,-\lAxis) -- (0,\lAxis) node[above] {$y$};
+            
+            % Unit Circle
+            \draw (0,0) circle (1);
+            
+            % Angle theta and radius
+            \coordinate (O) at (0,0);
+            \coordinate (A) at (1,0);
+            \coordinate (P) at (\angle:1);
+            \coordinate (Px) at ({cos(\angle)},0);
+            \coordinate (Py) at (0,{sin(\angle)}); 
+        
+            % Draw radius
+            \draw[thick] (O) -- (P);
+            
+            % Angle theta
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=A--O--P};
+            
+            % Cosine component (projection on x-axis)
+            \draw[dashed, blue] (P) -- (Px);
+            \draw[thick, blue] (O) -- (Px);
+            \node[below, blue] at (0.45,0) {$\cos\theta$};
+            \filldraw[blue] (Px) circle (\pointSize);
+            \node[below] at (Px) {$P_x$};
+            
+            % Sine component (projection on y-axis)
+            \draw[dashed, red] (P) -- (Py);
+            \draw[thick, red] (O) -- (Py);
+            \node[left, red] at (0,0.25) {$\sin\theta$};
+            \filldraw[red] (Py) circle (\pointSize);
+            \node[left] at (Py) {$P_y$};
+            
+            % Coordinates of P
+            % \node[above right] at (P) {$(\cos\theta, \sin\theta)$};
+            \filldraw (P) circle (\pointSize);
+            \node[above right] at (P) {$P$};
+            
+            % Mark origin
+            \filldraw (O) circle (\pointSize);
+            \node[below left] at (O) {$O$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Rotation on $\ex$.} 
+    \label{fig:trig-circle}
+\end{figure}
+
+Therefore,
+\[
+\T(\ex)
+=
+\begin{pmatrix}
+\cos\theta\\
+\sin\theta
+\end{pmatrix}.
+\]
+
+Now let us determine the image of $\ey$.
+
+The vector $\ey$ already forms an angle of $90^\circ$ with the
+positive $x$-axis. After a rotation by $\theta$, it must therefore lie at an
+angle of $\theta+90^\circ$.
+
+The following figure shows how its coordinates can be read directly from the
+unit circle.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=2]
+        \begin{scope}
+            % Parameters
+            \def\angle{30}
+            \def\lAxis{1.2}
+        
+            % Axes
+            \draw[<->] (-\lAxis,0) -- (\lAxis,0) node[right] {$x$};
+            \draw[<->] (0,-\lAxis) -- (0,\lAxis) node[above] {$y$};
+            
+            % Unit Circle
+            \draw (0,0) circle (1);
+            
+            % Angle theta and radius
+            % Angle theta and radius
+            \coordinate (O) at (0,0);
+            \coordinate (B) at (0,1);
+            \coordinate (Q) at (\angle+90:1);
+            \coordinate (Qx) at ({-sin(\angle)},0);
+            \coordinate (Qy) at (0,{cos(\angle)}); 
+        
+            % Vector (1,0)
+            \draw[->, thick, black]
+                (O) -- (B)
+                node[midway, right] {$\ey$};
+            
+            % Vector (cos θ, sin θ)
+            \draw[->, thick, black]
+                (O) -- (Q)
+                node[midway, below, sloped] {$\T(\ey)$};
+            
+            % Angle theta
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=B--O--Q};
+            
+            % Coordinates of P
+            % \node[above right] at (P) {$(\cos\theta, \sin\theta)$};
+        \end{scope}
+    
+        \begin{scope}[xshift=3cm]
+            % Parameters
+            \def\angle{30}
+            \def\lAxis{1.2}
+            \def\pointSize{0.8pt}
+        
+            % Axes
+            \draw[<->] (-\lAxis,0) -- (\lAxis,0) node[right] {$x$};
+            \draw[<->] (0,-\lAxis) -- (0,\lAxis) node[above] {$y$};
+            
+            % Unit Circle
+            \draw (0,0) circle (1);
+            
+            % Angle theta and radius
+            \coordinate (O) at (0,0);
+            \coordinate (A) at (1,0);
+            \coordinate (B) at (0,1);
+            \coordinate (P) at (\angle:1);
+            \coordinate (Q) at (\angle+90:1);
+            \coordinate (Px) at ({cos(\angle)},0);
+            \coordinate (Py) at (0,{sin(\angle)}); 
+            \coordinate (Qx) at ({-sin(\angle)},0);
+            \coordinate (Qy) at (0,{cos(\angle)}); 
+        
+            % Vector (0,1)
+            \draw[thick, black] (O) -- (B);
+            
+            % Vector (cos θ, sin θ)
+            \draw[thick, black] (O) -- (Q);
+            
+            % Angle theta
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=B--O--Q};
+            
+            % Coordinates of Q
+            \node[above left] at (Q) {$Q$};
+    
+            % Mark reference P
+            \node[above right] at (P) {$P$};
+            \draw[thick] (O) -- (P);
+            \pic[
+                draw,
+                angle radius=12pt,
+                "$\theta$",
+                angle eccentricity=1.4
+            ] {angle=A--O--P};
+    
+            % reference lines
+            \draw[thick, blue] (P) -- (Px);
+            \draw[thick, red] (P) -- (Py);
+            \draw[thick, red] (Q) -- (Qx);
+            \draw[thick, blue] (Q) -- (Qy);
+            \filldraw (Px) circle (\pointSize);
+            \filldraw (Py) circle (\pointSize);
+            \filldraw (Qx) circle (\pointSize);
+            \filldraw (Qy) circle (\pointSize);
+            \node[below] at (Px) {\small $P_x$};
+            \node[left] at (Py) {\small $P_y$};
+            \node[below] at (Qx) {\small $Q_x$};
+            \node[right] at (Qy) {\small $Q_y$};
+    
+            % fill point P/Q
+            \filldraw (P) circle (\pointSize);
+            \filldraw (Q) circle (\pointSize);
+            
+            % Mark origin
+            \filldraw (O) circle (\pointSize);
+            \node[below left] at (O) {$O$};
+        \end{scope}
+        
+    \end{tikzpicture}
+    \caption{Rotation of $\ey$.} 
+    \label{fig:Tey}
+\end{figure}
+
+Notice that the red segments have the same length, and the blue segments have
+the same length (by triangle similarity). Consequently,
+
+\[
+Q_x=-\sin\theta,
+\qquad
+Q_y=\cos\theta.
+\]
+
+Therefore,
+
+\[
+\T(\ey)
+=
+\begin{pmatrix}
+-\sin\theta\\
+\cos\theta
+\end{pmatrix}.
+\]
+
+At this point, the problem is essentially solved.
+
+A fundamental fact from linear algebra is that a linear transformation is
+completely determined by its action on a basis. Since we already know the
+images of $\ex$ and $\ey$, we know the entire transformation.
+
+For a matrix representation, the columns are simply the images of the basis
+vectors written in coordinates:
+
+\[
+\T
+=
+\begin{pmatrix}
+\big| & \big| \\
+\T(\ex) & \T(\ey) \\
+\big| & \big|
+\end{pmatrix}.
+\]
+
+Substituting the coordinates we found above gives
+\[
+\T
+=
+\begin{pmatrix}
+\cos\theta & -\sin\theta \\
+\sin\theta & \cos\theta
+\end{pmatrix}.
+\]
+\end{document}
